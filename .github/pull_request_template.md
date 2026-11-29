@@ -1,4 +1,4 @@
-**Game title** (the picture's file name is this, e.g. `pictures/Manic Miner.png`):
+**Game's .nex file name** (without `.nex`; the picture's file name is this, e.g. `pictures/Manic Miner.png`):
 
 **Where is the picture from?** (your own screenshot / an emulator's / permission from the author / other)
 

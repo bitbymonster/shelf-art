@@ -6,11 +6,20 @@ body:
   - type: input
     id: title
     attributes:
-      label: Game title
-      description: The game's name, like "Manic Miner". Capitals, spaces and punctuation don't matter to Shelf.
-      placeholder: Manic Miner
+      label: NEX file name
+      description: |
+        The name of the game's .nex file, like "pbubnext.nex" or "Manic Miner.nex". Shelf looks a picture up by the file's name, so use
+        the one people have on their card. Capitals, spaces and punctuation don't matter, and the ".nex" is optional.
+      placeholder: pbubnext.nex
     validations:
       required: true
+  - type: input
+    id: full
+    attributes:
+      label: The game's full name
+      description: Optional, if the file name isn't clear (say, "Bubble Bobble" for pbubnext.nex). It helps whoever reviews this.
+    validations:
+      required: false
   - type: textarea
     id: picture
     attributes:

@@ -3,7 +3,8 @@
 
     from_issue.py --pictures pictures --out OUTDIR      (the issue's body is in $ISSUE_BODY)
 
-The body is what GitHub's issue form (.github/ISSUE_TEMPLATE/add-picture.yml) makes: "### Game title", then the title, "### Picture", then
+The body is what GitHub's issue form (.github/ISSUE_TEMPLATE/add-picture.yml) makes: "### NEX file name", then the name (a ".nex" on the end
+is dropped: Shelf looks a picture up by the file's name), "### Picture", then
 the uploaded image as a link to github.com/user-attachments. This reads the title and the first such link, downloads the picture (only
 from GitHub's own hosts, at most 5 MB), re-saves it as a PNG (so nothing but pixels is kept, and a big one is reduced) as
 pictures/<title>.png, and checks it as tools/check.py does.
@@ -24,7 +25,7 @@ URL_RE = re.compile(r'https://(?:github\.com/user-attachments/(?:assets|files)/[
                     r'user-images\.githubusercontent\.com/[A-Za-z0-9_./%-]+)')
 MAX_DOWNLOAD = 5_000_000
 MAX_WIDTH = 576  # eight times Shelf's 72: plenty to choose a crop from
-SECTIONS = {'game title': 'title', 'picture': 'picture'}
+SECTIONS = {'nex file name': 'title', 'game title': 'title', 'picture': 'picture', "the game's full name": 'full'}
 
 
 class Problem(Exception):
@@ -43,6 +44,8 @@ def sections(body):
 
 
 def clean_title(raw):
+    if raw.strip().lower().endswith('.nex'):
+        raw = raw.strip()[:-4]
     t = ''.join(c for c in raw if ord(c) >= 32 and c not in check.BAD_CHARS)
     t = ' '.join(t.split()).strip('. ')
     if not any(c.isalnum() for c in t):
@@ -73,7 +76,7 @@ def to_png(data):
     return buf.getvalue()
 
 
-def make(body, pictures, fetch=download):
+def make(body, pictures, fetch=download, out=None):
     """Write the picture for this issue body into `pictures`; return its file name."""
     s = sections(body)
     title = clean_title(s.get('title', '').strip().split('\n')[0] if s.get('title', '').strip() else '')
@@ -82,6 +85,10 @@ def make(body, pictures, fetch=download):
         raise Problem('I could not find an uploaded picture in the issue. Drag the picture into the "Picture" box (wait for it to '
                       'finish uploading) and open a new issue.')
     name = title + '.png'
+    full = ' '.join(s.get('full', '').split())
+    if out and full and full != '_No response_':
+        with open(os.path.join(out, 'full'), 'w') as f:
+            f.write(''.join(c for c in full if c.isprintable())[:80])
     key = mkpack.tkey(title)
     for f in os.listdir(pictures):
         if mkpack.tkey(os.path.splitext(f)[0]) == key:
@@ -99,7 +106,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     try:
-        name = make(os.environ.get('ISSUE_BODY', ''), a.pictures)
+        name = make(os.environ.get('ISSUE_BODY', ''), a.pictures, out=a.out)
         errs, _ = check.check_one(a.pictures, name)
         if errs:
             os.unlink(os.path.join(a.pictures, name))
