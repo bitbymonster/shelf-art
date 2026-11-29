@@ -1,0 +1,67 @@
+name: Picture from an issue
+# Someone fills in the "Add a picture" form, uploading the picture into it; this makes the pull request. The issue is untrusted input:
+# the body goes in as an environment variable and is only read as text by tools/from_issue.py (from main, never from the issue).
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: issue-picture
+jobs:
+  make:
+    if: contains(github.event.issue.labels.*.name, 'new-picture')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pillow
+      - name: Fetch and check the picture
+        id: make
+        run: |
+          mkdir -p out
+          if python3 tools/from_issue.py --pictures pictures --out out; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Say what is wrong
+        if: steps.make.outputs.ok != 'true'
+        run: |
+          { echo "Thanks! I couldn't make a picture from this:"; echo; cat out/error.md; echo
+            echo "Please open a new issue with the fix (this one can be closed)."; } > body.md
+          gh issue comment "$N" --body-file body.md
+      - name: Open the pull request
+        if: steps.make.outputs.ok == 'true'
+        run: |
+          file=$(cat out/file)
+          python3 tools/check.py pictures --out out --changed "$file" > /dev/null || true
+          branch="picture-issue-$N"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -- "pictures/$file"
+          git commit -m "Add picture: ${file%.png} (from issue #$N)"
+          git push origin "$branch"
+          {
+            echo "Made from the form in #$N. Merging closes it."
+            echo
+            cat out/report.md
+            echo
+            echo "(The automatic check does not run on pull requests made by a workflow, so this is its report from the same run.)"
+          } > pr.md
+          pr=$(gh pr create --head "$branch" --title "Add picture: ${file%.png}" --body-file pr.md)
+          gh issue comment "$N" --body "Thanks! I've made $pr from your picture. It will be looked at before it is added."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: picture-issue
+          path: out

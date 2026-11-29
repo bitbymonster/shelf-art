@@ -1,0 +1,30 @@
+name: Add a picture
+description: Suggest a picture for a game Shelf has none for. Just upload it here; a pull request is made for you.
+title: "Add picture: "
+labels: ["new-picture"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Game title
+      description: The game's name, like "Manic Miner". Capitals, spaces and punctuation don't matter to Shelf.
+      placeholder: Manic Miner
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture
+      description: |
+        Drag the picture into this box (PNG, JPG or GIF; under 5 MB) and wait for it to finish uploading.
+        A title card or a screenshot of the game, about twice as wide as it is tall, is ideal. Please no publisher logos.
+        Shelf shows it at 72x36 pixels, so a recognisable scene matters more than detail.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where is it from?
+      description: Your own screenshot, an emulator's, permission from the author, or other.
+    validations:
+      required: false
