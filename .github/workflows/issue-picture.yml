@@ -52,7 +52,7 @@ jobs:
           git commit -m "Add picture: ${file%.png} (from issue #$N)"
           git push origin "$branch"
           {
-            echo "Made from the form in #$N. Merging closes it."
+            echo "Made from the form in #$N."; echo; echo "Closes #$N"
             [ -f out/full ] && echo "Game: $(cat out/full)"
             echo
             cat out/report.md
