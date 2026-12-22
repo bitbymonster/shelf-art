@@ -29,7 +29,7 @@ count, whatever the case), and only the first 30 characters of a name are looked
   `python3 -m unittest discover -s test` tests it.
 - `tools/check.py` runs on every pull request and posts what it found (it never runs anything from the pull request but the pictures).
 - When a pull request is merged, `tools/mkpack.py` rebuilds everything from `pictures/` into `art.idx` (a sorted list of title keys)
-  and `art.pak` (the pictures as Shelf stores them) and publishes them with GitHub Pages. Format: Shelf's `docs/art-fetch.md`.
+  and `art.pak` (the pictures as Shelf stores them) and publishes them with GitHub Pages. A title ending in digits ("Game 1.2") is also listed under its stem ("Game"), so Shelf finds a picture for another version of it. Format: Shelf's `docs/art-fetch.md`.
 - `tools/mkpack.py` here is a copy of the one in Shelf's repo; its title key has to stay the same as Shelf's.
 
 ## Takedowns
